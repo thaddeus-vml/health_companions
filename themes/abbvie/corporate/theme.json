@@ -1,62 +1,79 @@
 {
-"name": "AbbVie",
-"head": "DM Sans",
-"body": "DM Sans",
-"files": {
-"r": "DMSans-Regular.ttf",
-"b": "DMSans-Bold.ttf",
-"h": "DMSans-Bold.ttf"
-},
-"asc": 0.992,
-"desc": 0.31,
-"v": {
-"ink": "#071D49",
-"head": "#071D49",
-"main": "#78AEC8",
-"soft": "#EBF0FE",
-"white": "#FFFFFF",
-"dark": "#071D49",
-"onDark": "#EBF0FE",
-"headDark": "#FFFFFF",
-"accent": "#78AEC8",
-"card": "#FFFFFF",
-"cardSoft": "#EBF0FE",
-"cardSoft2": "#CFE3EE",
-"cardDark": "#071D49",
-"cardDarkInk": "#EBF0FE",
-"rule": "#DFE6F5",
-"muted": "#5B7591",
-"tagBg": "#071D49",
-"tagInk": "#FFFFFF",
-"numBg": "#071D49",
-"numInk": "#78AEC8",
-"panel": "rgba(7,29,73,.88)",
-"kDark": "#78AEC8"
-},
-"img": {
-"footL": "abbvie-navy.png",
-"footR": "vml-navy.png",
-"footLDark": "abbvie-white.png",
-"footRDark": "vml-white.png",
-"coverL": "abbvie-white.png",
-"coverR": "vml-white.png",
-"docL": "abbvie-navy.png",
-"docR": "vml-navy.png",
-"coverBg": "cover.jpg"
-},
-"footH": [
-15,
-13
-],
-"cover": {
-"panel": true,
-"logoH": [
-18,
-15
-]
-},
-"docH": [
-21,
-20
-]
+ "name": "AbbVie",
+ "head": "DM Sans",
+ "body": "DM Sans",
+ "files": {
+  "r": "DMSans-Regular.ttf",
+  "b": "DMSans-Bold.ttf",
+  "h": "DMSans-Bold.ttf"
+ },
+ "asc": 0.992,
+ "desc": 0.31,
+ "v": {
+  "ink": "#071D49",
+  "head": "#071D49",
+  "main": "#78AEC8",
+  "soft": "#EBF0FE",
+  "white": "#FFFFFF",
+  "dark": "#071D49",
+  "onDark": "#EBF0FE",
+  "headDark": "#FFFFFF",
+  "accent": "#78AEC8",
+  "card": "#FFFFFF",
+  "cardSoft": "#EBF0FE",
+  "cardSoft2": "#CFE3EE",
+  "cardDark": "#071D49",
+  "cardDarkInk": "#EBF0FE",
+  "rule": "#DFE6F5",
+  "muted": "#5B7591",
+  "tagBg": "#071D49",
+  "tagInk": "#FFFFFF",
+  "numBg": "#071D49",
+  "numInk": "#78AEC8",
+  "panel": "rgba(7,29,73,.88)",
+  "kDark": "#78AEC8"
+ },
+ "img": {
+  "footL": "abbvie-navy.png",
+  "footR": "agency-navy.png",
+  "footLDark": "abbvie-white.png",
+  "footRDark": "agency-white.png",
+  "coverL": "abbvie-white.png",
+  "coverR": "agency-white.png",
+  "docL": "abbvie-navy.png",
+  "docR": "agency-navy.png",
+  "coverBg": "cover.jpg"
+ },
+ "footH": [
+  15,
+  13
+ ],
+ "cover": {
+  "panel": true,
+  "logoH": [
+   18,
+   15
+  ]
+ },
+ "docH": [
+  21,
+  20
+ ],
+ "agency": "VML Health",
+ "label": "AbbVie corporate",
+ "siblings": [
+  {
+   "id": "abbvie/corporate",
+   "label": "AbbVie corporate"
+  },
+  {
+   "id": "abbvie/migraine",
+   "label": "AbbVie Migraine"
+  },
+  {
+   "id": "agency/default",
+   "label": "Neutral (agency)"
+  }
+ ],
+ "radius": 10
 }
