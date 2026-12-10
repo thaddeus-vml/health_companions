@@ -57,3 +57,19 @@ Example:
 - One idea per slide; headlines are the takeaway in sentence case.
 - Every figure keeps its SRC id in `src` or the card `src`.
 - 6-14 slides for a deck unless asked otherwise.
+
+## Viewer (v1.2.0)
+Every artifact opens in a viewer: one slide at a time with Previous / Next (arrow keys), counter and thumbnails, a Slide / Grid switch,
+a Brand switch (themes of the same client plus neutral) and a Download button. Inside WPP Open the Download button explains the route
+(download icon > HTML > open the file > Download), because WPP Open blocks downloads inside artifacts. Outside WPP it offers PowerPoint / Word and PDF.
+
+## Web pages: mmPage
+```html
+<script src="https://cdn.jsdelivr.net/gh/thaddeus-vml/health_companions@v1.2.0/studio.js"></script>
+<script>mmPage({theme:'vml/default', title:'...', k:'eyebrow', sub:'...', date:'...', sections:[{k, h, lede, nav, blocks:[...]}]});</script>
+```
+Blocks: `{p}`, `{b:[..]}`, `{ol:[..]}`, `{stats:[{v,l,s}]}`, `{cards:[..]}`, `{table:{cols,rows,w}}`, `{note:{h,b}}`, `{quote,who}`,
+`{timeline:[{d,h,p,who,s:'done'|'next'|'risk'}]}`, `{steps:[{h,p}]}`, `{links:[{t,url,d}]}`, `{src}`.
+
+## Links
+`[text](https://...)` works in any text. Links are clickable in the downloaded PowerPoint and PDF, and on pages opened outside WPP Open.
