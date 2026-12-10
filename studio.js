@@ -13,7 +13,7 @@
     docx: 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js'
   }, window.MMS_VENDOR || {});
   /* ------------------------------------------------------------------ themes: themes/<client>/<brand>/theme.js registers itself */
-  var THEMES = {}, ALIAS = { abbvie: 'abbvie/corporate', corporate: 'abbvie/corporate', migraine: 'abbvie/migraine', am: 'abbvie/migraine', truthhurts: 'abbvie/migraine', vml: 'vml/default', default: 'vml/default' };
+  var THEMES = {}, ALIAS = { abbvie: 'abbvie/corporate', corporate: 'abbvie/corporate', migraine: 'abbvie/migraine', am: 'abbvie/migraine', vml: 'vml/default', default: 'vml/default' };
   window.HC = window.HC || {};
   window.HC.theme = function (id, def) { THEMES[id] = def; };
   function themeId(cfg) { var t = String(cfg.theme || 'vml/default').toLowerCase().replace(/^\/+|\/+$/g, ''); return ALIAS[t] || t; }
