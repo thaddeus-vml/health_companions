@@ -1,0 +1,63 @@
+{
+"name": "AbbVie Migraine",
+"head": "Inter Tight",
+"body": "Inter",
+"files": {
+"r": "Inter-Regular.ttf",
+"b": "Inter-Bold.ttf",
+"h": "InterTight-Bold.ttf"
+},
+"asc": 0.96875,
+"desc": 0.2412,
+"v": {
+"ink": "#2E3238",
+"head": "#3E453F",
+"main": "#E2E3E0",
+"soft": "#F1F1F0",
+"white": "#FFFFFF",
+"dark": "#3E453F",
+"onDark": "#E2E3E0",
+"headDark": "#A9CFE0",
+"accent": "#A9CFE0",
+"card": "#FFFFFF",
+"cardSoft": "#F1F1F0",
+"cardSoft2": "#E2E3E0",
+"cardDark": "#3E453F",
+"cardDarkInk": "#E2E3E0",
+"rule": "#D5D7D2",
+"muted": "#5B7591",
+"tagBg": "#3E453F",
+"tagInk": "#E2E3E0",
+"numBg": "#3E453F",
+"numInk": "#A9CFE0",
+"panel": "rgba(62,69,63,1)",
+"kDark": "#A9CFE0"
+},
+"img": {
+"footL": null,
+"footR": "sba-dark.png",
+"footLDark": null,
+"footRDark": "sba-grey.png",
+"coverL": null,
+"coverR": "sba-grey.png",
+"docL": null,
+"docR": "sba-dark.png",
+"coverBg": null
+},
+"footH": [
+26,
+24
+],
+"cover": {
+"panel": false,
+"logoH": [
+44,
+30
+]
+},
+"docH": [
+34,
+26
+],
+"note": "Migraine wordmark (the truth_hurts) is pre-launch and is NOT in this public repo. Add mth-*.png and set footL/footLDark/coverL/docL after launch."
+}
