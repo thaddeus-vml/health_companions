@@ -1,10 +1,10 @@
-/*! Health Companions studio v1.0.0 - branded decks and documents for WPP Open artifacts (VML Health).
+/*! Health Companions studio v1.0.1 - branded decks and documents for WPP Open artifacts (VML Health).
  * One script tag, then mmDeck({...}) or mmDoc({...}). Exports: PowerPoint (native, editable), PDF (vector, fonts embedded), Word (native).
  * Themes live in themes/<client>/<brand>/theme.js and load on demand (e.g. theme:'abbvie/migraine').
  * Spec reference: SPEC.md in the repo. Fonts: SIL OFL (fonts/OFL.txt). */
 (function () {
   'use strict';
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var SRC = (document.currentScript && document.currentScript.src) || '';
   var BASE = window.MMS_BASE || SRC.replace(/[^\/]*$/, '');
   var VENDOR = Object.assign({
@@ -35,7 +35,8 @@
     });
   }
   var fontCache = {};
-  function fontB64(file) {
+  function fontB64(file, T) {
+    if (T && T.fontData && T.fontData[file]) return Promise.resolve(T.fontData[file]);
     if (fontCache[file]) return fontCache[file];
     fontCache[file] = fetch(BASE + 'fonts/' + file).then(function (r) { if (!r.ok) throw new Error('font ' + file); return r.arrayBuffer(); }).then(function (b) {
       var u = new Uint8Array(b), s = '', i, n = 0x8000; for (i = 0; i < u.length; i += n) s += String.fromCharCode.apply(null, u.subarray(i, i + n)); return btoa(s);
@@ -57,9 +58,11 @@
   /* ------------------------------------------------------------------ CSS */
   function css(T) {
     var v = T.v, vars = Object.keys(v).map(function (k) { return '--' + k + ':' + v[k]; }).join(';');
-    return "@font-face{font-family:'MMS Body';src:url(" + BASE + "fonts/" + T.files.r + ") format('truetype');font-weight:400}" +
+    /* Fonts are registered from bytes in fontsReady(): no @font-face URLs, so font-src CSP cannot block them. */
+    return (T.fontData ? '' :
+      "@font-face{font-family:'MMS Body';src:url(" + BASE + "fonts/" + T.files.r + ") format('truetype');font-weight:400}" +
       "@font-face{font-family:'MMS Body';src:url(" + BASE + "fonts/" + T.files.b + ") format('truetype');font-weight:700}" +
-      "@font-face{font-family:'MMS Head';src:url(" + BASE + "fonts/" + T.files.h + ") format('truetype');font-weight:700}" +
+      "@font-face{font-family:'MMS Head';src:url(" + BASE + "fonts/" + T.files.h + ") format('truetype');font-weight:700}") +
       ":root{" + vars + ";--fb:'MMS Body',Arial,Helvetica,sans-serif;--fh:'MMS Head','MMS Body',Arial,Helvetica,sans-serif}" +
       "html,body{margin:0;background:#d4d9dd}" +
       ".mmbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:var(--dark);color:var(--onDark);font:13px Arial,Helvetica,sans-serif}" +
@@ -479,7 +482,7 @@
 
   /* ------------------------------------------------------------------ PDF (vector, fonts embedded, browser line breaks) */
   function toPdf(pages, cfg, T, size) {
-    return Promise.all([loadScript(VENDOR.jspdf, function () { return window.jspdf && window.jspdf.jsPDF; }), fontB64(T.files.r), fontB64(T.files.b), fontB64(T.files.h)]).then(function (res) {
+    return Promise.all([loadScript(VENDOR.jspdf, function () { return window.jspdf && window.jspdf.jsPDF; }), fontB64(T.files.r, T), fontB64(T.files.b, T), fontB64(T.files.h, T)]).then(function (res) {
       var W = size.w, H = size.h, PT = 0.75, doc = new window.jspdf.jsPDF({ unit: 'pt', format: [W * PT, H * PT], orientation: W > H ? 'landscape' : 'portrait', compress: true });
       doc.addFileToVFS('r.ttf', res[1]); doc.addFont('r.ttf', 'MB', 'normal'); doc.addFileToVFS('b.ttf', res[2]); doc.addFont('b.ttf', 'MB', 'bold'); doc.addFileToVFS('h.ttf', res[3]); doc.addFont('h.ttf', 'MH', 'bold');
       doc.setProperties({ title: cfg.title || '', author: 'AbbVie Migraine Companion', creator: 'Health Companions studio ' + VERSION });
@@ -691,9 +694,20 @@
     document.body.appendChild(bar); document.body.appendChild(warn); document.body.appendChild(host);
     return { bar: bar, warn: warn, host: host, st: bar.querySelector('.st') };
   }
+  function b64buf(s) { var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+  /* Never blocks rendering: any font failure falls back to Arial and the slides still draw. */
   function fontsReady(T) {
-    if (!document.fonts || !document.fonts.load) return Promise.resolve();
-    return Promise.race([Promise.all([document.fonts.load("400 16px 'MMS Body'"), document.fonts.load("700 16px 'MMS Body'"), document.fonts.load("700 16px 'MMS Head'")]), new Promise(function (r) { setTimeout(r, 4000); })]);
+    var job;
+    try {
+      if (T.fontData && window.FontFace && document.fonts && document.fonts.add) {
+        job = Promise.all([['MMS Body', T.files.r, '400'], ['MMS Body', T.files.b, '700'], ['MMS Head', T.files.h, '700']].map(function (f) {
+          var ff = new FontFace(f[0], b64buf(T.fontData[f[1]]), { weight: f[2] }); document.fonts.add(ff); return ff.load();
+        }));
+      } else if (document.fonts && document.fonts.load) {
+        job = Promise.all([document.fonts.load("400 16px 'MMS Body'"), document.fonts.load("700 16px 'MMS Body'"), document.fonts.load("700 16px 'MMS Head'")]);
+      } else job = Promise.resolve();
+    } catch (e) { job = Promise.reject(e); }
+    return Promise.race([job, new Promise(function (r) { setTimeout(r, 4000); })]).catch(function (e) { if (window.console) console.warn('HC fonts fell back to Arial:', e && e.message || e); });
   }
   function wire(ui, cfg, T, getPages, kind) {
     ui.bar.addEventListener('click', function (e) {
@@ -722,21 +736,22 @@
     fontsReady(T).then(function () {
       ui.host.innerHTML = html; var pages = Array.prototype.slice.call(ui.host.querySelectorAll('section.pg')), w = [];
       var imgs = Array.prototype.slice.call(ui.host.querySelectorAll('img')).map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); });
-      Promise.all(imgs).then(function () {
+      return Promise.all(imgs).then(function () {
         pages.forEach(function (pg, i) { fit(pg).forEach(function (m) { w.push('Slide ' + (i + 1) + ': ' + m); }); });
         scaleSlots(ui.host); ui.st.textContent = pages.length + ' slides · ' + T.name;
         if (w.length) { ui.warn.hidden = false; ui.warn.textContent = w.join(' | '); }
         wire(ui, cfg, T, function () { return pages; }, 'deck');
       });
-    });
+    }).catch(function (e) { fail(ui, e); });
   };
   function docm(cfg, T) {
     var ui = shell(cfg, T, 'doc');
     fontsReady(T).then(function () {
       var pages = paginate(ui.host, cfg, T); ui.host.style.maxWidth = '820px';
       var imgs = Array.prototype.slice.call(ui.host.querySelectorAll('img')).map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); });
-      Promise.all(imgs).then(function () { scaleSlots(ui.host); ui.st.textContent = pages.length + ' pages · ' + T.name; wire(ui, cfg, T, function () { return pages; }, 'doc'); });
-    });
+      return Promise.all(imgs).then(function () { scaleSlots(ui.host); ui.st.textContent = pages.length + ' pages · ' + T.name; wire(ui, cfg, T, function () { return pages; }, 'doc'); });
+    }).catch(function (e) { fail(ui, e); });
   };
+  function fail(ui, e) { ui.st.textContent = 'Error'; ui.warn.hidden = false; ui.warn.textContent = 'Could not draw: ' + (e && e.message || e); if (window.console) console.error(e); }
   window.HC.version = VERSION; window.HC.toPptx = toPptx; window.HC.toPdf = toPdf; window.HC.toDocx = toDocx; window.mmStudio = window.HC;
 })();
